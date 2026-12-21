@@ -108,8 +108,11 @@ label{display:block;font-size:14px;color:var(--dim);margin:10px 0 4px}
       <button id="notifyBtn" aria-pressed="false">Notifications: off</button>
       <button id="jokeBtn" aria-pressed="true">Jokes: on</button>
     </div>
+    <label for="langPick">Spoken language</label>
+    <select id="langPick"><option value="si">සිංහල (Sinhala)</option><option value="en">English</option></select>
     <label for="voicePick">Voice</label>
     <div class="row"><select id="voicePick"></select><button id="voiceTest" style="flex:0 0 auto">Test</button></div>
+    <p class="small muted" id="siHint" style="margin:6px 0 0"></p>
     <div class="row" style="margin-top:12px"><button id="wakeBtn" aria-pressed="false">Keep screen on: off</button></div>
     <div class="row" style="margin-top:10px"><button id="replayBtn">Preview: replay the whole ride ×30</button></div>
     <p class="small muted">Chrome stops GPS for a page once the screen is off, so for voice alerts start the ride in Pocket mode: the screen stays on but fully black, which costs very little on AMOLED phones. Turn the brightness down too. If you do switch the screen off, I catch you up as soon as you wake the phone.</p>
@@ -286,14 +289,15 @@ function saverDelay(day, s, offRoute, speed){
 function hhmm(str){ var p = str.split(":"); return (+p[0])*60 + (+p[1]); }
 
 /* ---------- Guide data: spoken lines, tricky junctions, reminders ---------- */
-var GUIDE = {"1": {"brief": "Good morning! Kurunegala to Maradana, about two hours. I'll call out the stations, the river crossings and the two junctions. You relax; the driver has this.", "end": "About 20 minutes to Maradana. Start gathering your things.", "noBreaks": true, "fatigue": "Fifty minutes on the move. On the bike, this is where I'd make you pull over and stretch. On the train, just wiggle your toes.", "lines": {"Kurunegala": {"say": "Kurunegala. And we're off! Athugala, the Elephant Rock, is behind you. Wave goodbye."}, "Potuhera": {"say": "Potuhera coming up. First stop. Only ten to go."}, "Polgahawela Junction": {"say": "Polgahawela. On Day 1 of Trip 2 you'll ride out from right here."}, "Alawwa": {"say": "Alawwa coming up. A small town on the Main Line."}, "Ambepussa": {"say": "Ambepussa. Your first Trip 2 plan started here."}, "Mirigama": {"say": "Mirigama. A busy commuter station."}, "Veyangoda": {"say": "Veyangoda. The bus stand is right beside the station, in case the train annoys you."}, "Gampaha": {"say": "Gampaha. Brace for the crowd."}, "Ragama Junction": {"say": "Ragama coming up."}, "Kelaniya": {"say": "Kelaniya. Almost there."}, "Maradana": {"say": "Maradana! You made it. Mind the crowd on the way out."}}, "junctions": [[7.331, 80.301, 196, 239, [100], "Polgahawela Junction. We stay on the Main Line to Colombo, and the Kandy line peels off to the left. Relax, the driver has this one.", "Polgahawela Junction. Staying on the Main Line.", 1], [7.0298, 79.9216, 228, 201, [330], "Ragama Junction. The Puttalam line splits off to the right, towards Negombo. We keep straight on for Colombo.", "Ragama Junction. Straight on for Colombo.", 1]]}};
+var GUIDE = {"1": {"brief": "Good morning! Kurunegala to Maradana, about two hours. I'll call out the stations, the river crossings and the two junctions. You relax; the driver has this.", "end": "About 20 minutes to Maradana. Start gathering your things.", "noBreaks": true, "fatigue": "Fifty minutes on the move. On the bike, this is where I'd make you pull over and stretch. On the train, just wiggle your toes.", "lines": {"Kurunegala": {"say": "Kurunegala. And we're off! Athugala, the Elephant Rock, is behind you. Wave goodbye."}, "Potuhera": {"say": "Potuhera coming up. First stop. Only ten to go."}, "Polgahawela Junction": {"say": "Polgahawela. On Day 1 of Trip 2 you'll ride out from right here."}, "Alawwa": {"say": "Alawwa coming up. A small town on the Main Line."}, "Ambepussa": {"say": "Ambepussa. Your first Trip 2 plan started here."}, "Mirigama": {"say": "Mirigama. A busy commuter station."}, "Veyangoda": {"say": "Veyangoda. The bus stand is right beside the station, in case the train annoys you."}, "Gampaha": {"say": "Gampaha. Brace for the crowd."}, "Ragama Junction": {"say": "Ragama coming up."}, "Kelaniya": {"say": "Kelaniya. Almost there."}, "Maradana": {"say": "Maradana! You made it. Mind the crowd on the way out."}}, "junctions": [[7.331, 80.301, 196, 239, [100], "Polgahawela Junction. We stay on the Main Line to Colombo, and the Kandy line peels off to the left. Relax, the driver has this one.", "Polgahawela Junction. Staying on the Main Line.", 1], [7.0298, 79.9216, 228, 201, [330], "Ragama Junction. The Puttalam line splits off to the right, towards Negombo. We keep straight on for Colombo.", "Ragama Junction. Straight on for Colombo.", 1]], "si": {"brief": "සුබ උදෑසනක්! කුරුණෑගල ඉඳන් මරදානට, පැය දෙකක් විතර. ස්ථාන, ගංගා හරහා යන තැන්, හන්දි දෙකත් මං කියන්නම්. ඔයා විවේක ගන්න, රියැදුරු මහත්තයා බලාගනීවි.", "end": "මරදානට තව විනාඩි විස්සක් විතර. බඩු ටික එකතු කරගන්න පටන් ගන්න.", "fatigue": "විනාඩි පනහක් නොනැවතී ගමන. බයික් එකේ නම් මං දැන් නවත්තලා ඇඟ දිගහරින්න කියනවා. කෝච්චියේ නම් කකුලේ ඇඟිලි ටිකක් හොලවන්න.", "pois": {"Kurunegala": {"n": "කුරුණෑගල", "note": "අත්හදා බැලීමේ ආරම්භය. කෝච්චිය පිටත් වෙද්දී ඇතුගල ඔයාට පිටිපස්සෙන්.", "say": "කුරුණෑගල. අපි පිටත් වුණා! ඇතුගල ඔයාට පිටිපස්සෙන්. සමු දෙන්න අත වනන්න."}, "Potuhera": {"n": "පොතුහැර", "note": "උතුරු මාර්ගයේ පළවෙනි ලොකු ස්ථානය.", "say": "පොතුහැර ළඟයි. පළවෙනි නැවතුම. තව දහයයි."}, "Polgahawela Junction": {"n": "පොල්ගහවෙල හන්දිය", "note": "මෙතනදී කෝච්චිය ප්‍රධාන මාර්ගයට එකතු වෙනවා, මහනුවර මාර්ගය නැගෙනහිරට වෙන් වෙනවා.", "say": "පොල්ගහවෙල. දෙවෙනි ගමනේ පළවෙනි දවසේ ඔයා බයික් එකෙන් පිටත් වෙන්නේ මෙතනින්."}, "Alawwa": {"n": "අලව්ව", "note": "ප්‍රධාන මාර්ගයේ පොඩි නගරයක්.", "say": "අලව්ව ළඟයි. ප්‍රධාන මාර්ගයේ පොඩි නගරයක්."}, "Maha Oya crossing": {"n": "මහ ඔය", "note": "කෝච්චිය බස්නාහිරේ ලොකු ගංගාවක් වන මහ ඔය හරහා යනවා."}, "Ambepussa": {"n": "අඹේපුස්ස", "note": "ඔයාගේ දෙවෙනි ගමනේ පළවෙනි සැලසුම පටන් ගත්තේ මෙතනින්.", "say": "අඹේපුස්ස. ඔයාගේ දෙවෙනි ගමනේ පළවෙනි සැලසුම පටන් ගත්තේ මෙතනින්."}, "Mirigama": {"n": "මීරිගම", "note": "කාර්යබහුල ස්ථානයක්.", "say": "මීරිගම. කාර්යබහුල ස්ථානයක්."}, "Veyangoda": {"n": "වේයන්ගොඩ", "note": "බස් නැවතුම දුම්රිය ස්ථානය ළඟමයි.", "say": "වේයන්ගොඩ. කෝච්චිය එපා වුණොත්, බස් නැවතුම ළඟමයි."}, "Gampaha": {"n": "ගම්පහ", "note": "ලොකු ස්ථානයක්. සෙනඟ ගොඩක් නගිනවා.", "say": "ගම්පහ. සෙනඟට ලෑස්ති වෙන්න."}, "Ragama Junction": {"n": "රාගම හන්දිය", "note": "පුත්තලම් මාර්ගය මෙතනින් වෙන් වෙනවා.", "say": "රාගම ළඟයි."}, "Kelaniya": {"n": "කැලණිය", "note": "ළඟටම ආවා.", "say": "කැලණිය. ළඟටම ආවා."}, "Kelani River bridge": {"n": "කැළණි ගඟ පාලම", "note": "ඔයා කැළණි ගඟ හරහා යනවා, කිතුල්ගල අයිනෙන් ගලන ගඟමයි."}, "Maradana": {"n": "මරදාන", "note": "අත්හදා බැලීමේ අවසානය. උදේ අටයි තිහට කලින් යන එක ඉලක්කය.", "say": "මරදාන! ඔයා ආවා. බහිද්දී සෙනඟ ගැන ප්‍රවේසම් වෙන්න.", "dl": "මේ වේගෙන් ගියොත් මරදානට යන්නේ {eta} විතර. ඉලක්කය {dl} කලින් යන එක. පරක්කු නම් අදාළ අයට කියන්න."}}, "junctions": [["පොල්ගහවෙල හන්දිය. අපි කොළඹට ප්‍රධාන මාර්ගයේම යනවා, මහනුවර මාර්ගය වමට වෙන් වෙනවා. බය වෙන්න එපා, රියැදුරු මහත්තයා දන්නවා.", "පොල්ගහවෙල හන්දිය. ප්‍රධාන මාර්ගයේම යනවා."], ["රාගම හන්දිය. පුත්තලම් මාර්ගය දකුණට, මීගමුව පැත්තට වෙන් වෙනවා. අපි කොළඹට කෙළින්ම යනවා.", "රාගම හන්දිය. කොළඹට කෙළින්ම."]]}}};
 function prepGuide(day){
   var g = GUIDE[day.n] || {};
   day.brief = g.brief || ""; day.endLine = g.end || ""; day.noBreaks = !!g.noBreaks; day.fatigue = g.fatigue || "";
-  day.pois.forEach(function(p){ var x = (g.lines || {})[p.name]; if (x) { p.say = x.say; p.leave = x.leave; p.leaveBy = x.leaveBy; } });
+  day.si = g.si || {};
+  day.pois.forEach(function(p){ var x = (g.lines || {})[p.name]; if (x) { p.say = x.say; p.leave = x.leave; p.leaveBy = x.leaveBy; } var y = (day.si.pois || {})[p.name]; if (y) p.si = y; });
   day.junctions = (g.junctions || []).map(function(j, i){
     var xy = P(j[0], j[1]);
-    return {id: "j" + day.n + "-" + i, lat: j[0], lon: j[1], xy: xy, s: locate(day, xy).s, hd: j[2], out: j[3], alts: j[4], say: j[5], short: j[6], noCheck: !!j[7]};
+    return {id: "j" + day.n + "-" + i, lat: j[0], lon: j[1], xy: xy, s: locate(day, xy).s, hd: j[2], out: j[3], alts: j[4], say: j[5], short: j[6], noCheck: !!j[7], si: (day.si.junctions || [])[i] || null};
   }).sort(function(a, b){ return a.s - b.s; });
 }
 TRIP.days.forEach(prepGuide);
@@ -310,6 +314,7 @@ try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.
 S.set = Object.assign({mode:"saver", speed:45, voice:false}, S.set || {});
 if (!["saver","live"].includes(S.set.mode)) S.set.mode = "saver";
 if (!S.set.guide) { S.set.guide = 1; S.set.voice = true; S.set.jokes = true; }
+if (!S.set.lang) S.set.lang = "si";   // instructions in Sinhala unless switched to English
 if (S.fat && S.fat.d !== localDate(new Date())) S.fat = null;   // spoken guide: voice on unless switched off   // Manual and train-clock modes are gone
 function save(){ try { localStorage.setItem(KEY, JSON.stringify({budget:S.budget, exp:S.exp, set:S.set, alerted:S.alerted, dayPick:S.dayPick, dayPickDate:S.dayPickDate, explore:S.explore, detour:S.detour, fat:S.fat})); } catch(e) {} }
 
@@ -457,7 +462,7 @@ function checkAlerts(){
   const day = curDay(), h = heading(), today = localDate(new Date());
   const mem = S.set.mode === "replay" ? replayMem : S.alerted;
   // Leaving a stop: one line on which way to go
-  for (const p of day.pois) if (p.leave && mem[p.id] === today && where.s > p.s + 0.25 && dist(pos.xy, p.xy) > 0.25 && once("lv" + p.id)) { announce("Leaving " + p.name, p.leave, {card: p.leave, pid: null}); break; }
+  for (const p of day.pois) if (p.leave && mem[p.id] === today && where.s > p.s + 0.25 && dist(pos.xy, p.xy) > 0.25 && once("lv" + p.id)) { announce(T("Leaving " + p.name, pName(p) + " ඉඳන් යද්දී"), T(p.leave, p.si && p.si.leave || p.leave), {card: p.leave, pid: null}); break; }
   for (const p of day.pois) {
     if (p.k === "detour" || mem[p.id] === today) continue;
     const along = roadKm(day, where.s, p.s), straight = dist(pos.xy, p.xy);
@@ -468,7 +473,9 @@ function checkAlerts(){
       if (side === "behind you") continue;
       const head = (side === "right here" ? "Here: " : side === "ahead" ? "Ahead: " : "Look " + side.replace("on your ", "") + ": ") + p.name;
       banner = {html: esc(head) + "<small>" + esc(kmTxt(straight)) + " · " + esc(p.note) + "</small>", pid: p.id, t: Date.now()};
-      announce(head, (p.say || head + ". " + p.note) + (p.say ? "" : joke(p.k === "stop" ? "stop" : "sight", p.id))); renderAlert(); break;
+      const hs = (side === "right here" ? pName(p) + " මෙතනමයි" : side === "ahead" ? "ඉස්සරහින් " + pName(p) : (side === "on your left" ? "වම් පැත්ත බලන්න, " : "දකුණු පැත්ත බලන්න, ") + pName(p));
+      const own = SI() ? p.si && p.si.say : p.say;
+      announce(T(head, hs), (own || T(head + ". " + p.note, hs + ". " + (p.si ? p.si.note : p.note))) + (own ? "" : joke(p.k === "stop" ? "stop" : "sight", p.id))); renderAlert(); break;
     }
   }
 }
@@ -484,11 +491,11 @@ function deadlineWarn(day, s){
   const n = nowMin(), sp = S.set.speed;
   for (const p of day.pois) if (p.deadline && p.s > s) {
     const eta = n + minutes(day, s, p.s, sp);
-    if (eta > hhmm(p.deadline) - 5) return `You may miss the ${clock(hhmm(p.deadline))} start at ${esc(p.name)} (arriving about ${clock(eta)}).<small>${esc(p.tip || "")}</small>`;
+    if (eta > hhmm(p.deadline) - 5) { lastDL = {k: "dl", p, eta}; return `You may miss the ${clock(hhmm(p.deadline))} start at ${esc(p.name)} (arriving about ${clock(eta)}).<small>${esc(p.tip || "")}</small>`; }
   }
   const last = day.pois[day.pois.length - 1];
   const etaEnd = n + minutes(day, s, last.s, sp) + day.pois.filter(p => p.k === "stop" && p.s > s).reduce((a, p) => a + (p.stay || 0), 0);
-  if (last.s > s && etaEnd > hhmm(TRIP.sunset) - 20) return `At this pace you'll reach ${esc(last.name)} around ${clock(etaEnd)}, close to sunset (${clock(hhmm(TRIP.sunset))}).<small>Cut a stop short. Don't ride hill roads after dark.</small>`;
+  if (last.s > s && etaEnd > hhmm(TRIP.sunset) - 20) { lastDL = {k: "sun", p: last, eta: etaEnd}; return `At this pace you'll reach ${esc(last.name)} around ${clock(etaEnd)}, close to sunset (${clock(hhmm(TRIP.sunset))}).<small>Cut a stop short. Don't ride hill roads after dark.</small>`; }
   return null;
 }
 function renderAlert(){
@@ -660,16 +667,16 @@ document.addEventListener("click", e => {
   else if (b.id === "bannerX") { banner = null; renderAlert(); }
   else if (b.id === "hdrLoc" || b.id === "geoRetry") { if (S.set.mode === "replay") stopReplay(); else getFix(true); }
   else if (b.id === "replayBtn" || b.id === "replayStop" || b.id === "geoReplay") { if (S.set.mode === "replay") stopReplay(); else startReplay(); }
-  else if (b.id === "voiceSw") { S.set.voice = !S.set.voice; save(); voiceLabel(); if (S.set.voice) speak("Voice on.", true); else try { speechSynthesis.cancel(); } catch(err) {} }
-  else if (b.id === "voiceTest") { speak("Hi! I'll call out junctions, waterfalls and the odd bad joke. In 200 metres, keep right.", true); }
+  else if (b.id === "voiceSw") { S.set.voice = !S.set.voice; save(); voiceLabel(); if (S.set.voice) speak(T("Voice on.", "මං කතා කරන්නම්."), true); else { try { speechSynthesis.cancel(); } catch(err) {} espStop(); } }
+  else if (b.id === "voiceTest") { speak(T("Hi! I'll call out junctions, waterfalls and the odd bad joke. In 200 metres, keep right.", "ආයුබෝවන්! හන්දි, දිය ඇලි, ඉඳහිට නරක විහිළුවකුත් මං කියන්නම්. මීටර් දෙසීයකින් දකුණට තියාගන්න."), true); }
   else if (b.id === "jokeBtn") { S.set.jokes = !S.set.jokes; save(); jokeLabel(); }
   else if (b.id === "notifyBtn") {
     if (S.set.notify) { S.set.notify = false; save(); notifyLabel(); }
-    else if ("Notification" in window) Notification.requestPermission().then(r => { S.set.notify = r === "granted"; save(); notifyLabel(); if (S.set.notify) notify("Notifications on", "I'll only ping you for things that matter."); });
+    else if ("Notification" in window) Notification.requestPermission().then(r => { S.set.notify = r === "granted"; save(); notifyLabel(); if (S.set.notify) notify(T("Notifications on", "දැනුම්දීම් ක්‍රියාත්මකයි"), T("I'll only ping you for things that matter.", "වැදගත් දේවල් ගැන විතරයි මං දැනුම් දෙන්නේ.")); });
   }
   else if (b.id === "rideBtn") startRide();
   else if (b.id === "blackBtn") enterPocket();
-  else if (b.id === "endRide") { endPocket(); speak("Pocket mode off.", true); }
+  else if (b.id === "endRide") { endPocket(); speak(T("Pocket mode off.", "තිරය ආපහු සාමාන්‍ය විදියට."), true); }
   else if (b.id === "wakeBtn") { S.set.wake = !S.set.wake; save(); wakeLabel(); setWake(); }
   else if (b.dataset.del) { if (S.delArm === b.dataset.del) { S.exp = S.exp.filter(x => x.id !== b.dataset.del); S.delArm = null; save(); } else S.delArm = b.dataset.del; money(); }
   else if (b.id === "copyBtn") {
@@ -690,7 +697,7 @@ $("expForm").addEventListener("submit", e => {
 function voiceLabel(){ const b = $("voiceSw"); b.textContent = S.set.voice ? "Voice on" : "Voice off"; b.setAttribute("aria-checked", !!S.set.voice); }
 function wakeLabel(){ const b = $("wakeBtn"), ok = "wakeLock" in navigator; b.textContent = ok ? "Keep screen on: " + (S.set.wake ? "on" : "off") : "Keep screen on: not supported"; b.setAttribute("aria-pressed", !!S.set.wake); b.disabled = !ok; }
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) { clearTimeout(gpsTimer); nextAt = 0; stopWatch(); hiddenAt = Date.now(); try { speechSynthesis.cancel(); } catch(e) {} return; }
+  if (document.hidden) { clearTimeout(gpsTimer); nextAt = 0; stopWatch(); hiddenAt = Date.now(); try { speechSynthesis.cancel(); } catch(e) {} espStop(); return; }
   if (hiddenAt && Date.now() - hiddenAt > 90000 && S.set.mode !== "replay") catchUp = true;
   if (pocket && !peeking) enterPocket();
   setWake();
@@ -720,6 +727,85 @@ function startReplay(){ stopWatch(); if (S.set.mode !== "replay") modeBefore = S
 function stopReplay(){ clearTimeout(gpsTimer); S.set.mode = modeBefore; banner = null; pos = prev = where = null; replayLabel(); renderGeoHelp(); render(); getFix(true); }
 
 
+
+/* ---------- Sinhala: language switch, numbers and times in words, free voices ---------- */
+const SI = () => S.set.lang !== "en";
+const T = (en, si) => SI() ? si : en;
+const SI_U = ["", "එක", "දෙක", "තුන", "හතර", "පහ", "හය", "හත", "අට", "නවය", "දහය", "එකොළහ", "දොළහ", "දහතුන", "දාහතර", "පහළොව", "දහසය", "දාහත", "දහඅට", "දහනවය"];
+const SI_T = {2: ["විස්ස", "විසි"], 3: ["තිහ", "තිස්"], 4: ["හතළිහ", "හතළිස්"], 5: ["පනහ", "පනස්"], 6: ["හැට", "හැට"], 7: ["හැත්තෑව", "හැත්තෑ"], 8: ["අසූව", "අසූ"], 9: ["අනූව", "අනූ"]};
+const SI_H = ["", "එකසිය", "දෙසිය", "තුන්සිය", "හාරසිය", "පන්සිය", "හයසිය", "හත්සිය", "අටසිය", "නවසිය"];
+function siNum(n){            // 250 -> දෙසිය පනහ, 100 -> සියය
+  n = Math.max(0, Math.round(n)); if (!n) return "බිංදුව"; if (n >= 1000) return String(n);
+  const h = Math.floor(n / 100), r = n % 100, w = [];
+  if (h) w.push(r ? SI_H[h] : (h === 1 ? "සියය" : SI_H[h] + "ය"));
+  if (r) { if (r < 20) w.push(SI_U[r]); else { const t = Math.floor(r / 10), u = r % 10; w.push(u ? SI_T[t][1] + " " + SI_U[u] : SI_T[t][0]); } }
+  return w.join(" ");
+}
+const siK = n => { const w = siNum(n); return /සියය$/.test(w) ? w.replace(/සියය$/, "සීයක්") : w + "ක්"; };   // පහක්, සීයක්
+const siKin = n => siK(n).replace(/ක්$/, "කින්");                                                              // පනහකින්
+const siYi = n => { const w = siNum(n); return /සියය$/.test(w) ? w.replace(/සියය$/, "සීයයි") : w + "යි"; };      // තිහයි
+const SI_HR = ["දොළහ", "එක", "දෙක", "තුන", "හතර", "පහ", "හය", "හත", "අට", "නවය", "දහය", "එකොළහ"];
+function siClock(m, at){      // උදේ හයයි හතළිස් පහට, හවස හතරට
+  m = Math.round(m); const h = Math.floor(m / 60) % 24, mm = ((m % 60) + 60) % 60, hw = SI_HR[h % 12];
+  const part = h < 12 ? "උදේ" : h < 15 ? "දවල්" : h < 19 ? "හවස" : "රෑ";
+  return part + " " + (mm ? hw + "යි " + siNum(mm) + (at ? "ට" : "") : hw + (at ? "ට" : ""));
+}
+const JOKES_SI = {
+  sight: ["මුලින්ම පාර බලන්න, ඊට පස්සේ දර්ශනය.", "ෆොටෝ පස්සේ, මං ඉන්නම්.", "ඔව්, ඇත්තටම ඒ තරම්ම ලස්සනයි."],
+  stop: ["මටත් එන්න ආසයි, ඒත් මං වෙබ් අඩවියක් නේ.", "කකුල් ටිකක් දිගහරින්න.", "හෙමින් ඉන්න, හැබැයි ඕනෑවට වඩා නෙවෙයි."],
+  junction: ["මාව විශ්වාස කරන්න.", "සිතියම මං දෙපාරක් බැලුවා.", "මේක වැරදුණොත් කතාව දිගයි."]
+};
+const jSay = j => T(j.say, j.si ? j.si[0] : j.say), jShort = j => T(j.short, j.si ? j.si[1] : j.short);
+const pName = p => T(p.name, p.si ? p.si.n : p.name);
+let lastDL = null;
+function dlSay(w){
+  if (!SI()) return w.replace(/<small>/, ". ").replace(/<[^>]+>/g, "");
+  const d = lastDL; if (!d) return "";
+  if (d.k === "dl") return d.p.si && d.p.si.dl ? d.p.si.dl.replace("{eta}", siClock(d.eta, true)).replace("{dl}", siClock(hhmm(d.p.deadline), true)) : "";
+  return "මේ වේගෙන් ගියොත් " + pName(d.p) + "ට යන්නේ " + siClock(d.eta, true) + " විතර, හිරු බහින වෙලාවට ළඟයි. නැවතුමක් කෙටි කරන්න. අඳුරේ කඳු පාරවල යන්න එපා.";
+}
+
+/* Phone voices: Sinhala if installed (Google's Speech Recognition & Synthesis has one); otherwise eSpeak NG */
+let voicesAll = [];
+const siVoices = () => voicesAll.filter(v => /^si([-_]|$)/i.test(v.lang));
+function siVoice(){ if (S.set.voiceSi === "espeak") return null; const l = siVoices(); return l.find(v => v.name === S.set.voiceSi) || l[0] || null; }
+let esp = null, espP = null, espQ = [], espAudio = null, espBusy = false, espGen = 0;
+const ESP_FILES = {"phontab": "phontab", "phonindex": "phonindex", "phondata": "phondata", "intonations": "intonations", "si_dict": "si_dict", "lang/inc/si": "si", "voices/!v/f3": "f3"};
+function espLoad(){     // eSpeak NG (GPL-3.0), about 1.8 MB, fetched once and kept for offline use
+  if (espP) return espP;
+  espP = (async () => {
+    if (!window.EspeakNg) await new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "espeak/espeak-ng.js"; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); });
+    const ent = Object.entries(ESP_FILES);
+    const [wasm, ...bufs] = await Promise.all([fetch("espeak/espeak-ng.wasm").then(r => r.arrayBuffer()), ...ent.map(([, f]) => fetch("espeak/data/" + f).then(r => r.arrayBuffer()))]);
+    esp = {mod: await WebAssembly.compile(wasm), files: Object.fromEntries(ent.map(([k], i) => [k, new Uint8Array(bufs[i])]))};
+    return esp;
+  })();
+  espP.catch(() => { espP = null; });
+  return espP;
+}
+function espWav(text){
+  return new Promise((ok, bad) => {
+    const M = {arguments: ["-v", "si+f3", "-s", "140", "-p", "55", "-w", "/out.wav", text], espeakFiles: esp.files,
+      instantiateWasm: (imp, done) => { WebAssembly.instantiate(esp.mod, imp).then(i => done(i), bad); return {}; },
+      print: () => {}, printErr: () => {}, postRun: [() => { try { ok(M.FS.readFile("/out.wav")); } catch(e) { bad(e); } }]};
+    try { window.EspeakNg(M); } catch(e) { bad(e); }
+  });
+}
+function espStop(){ espGen++; espQ = []; espBusy = false; if (espAudio) { try { espAudio.pause(); } catch(e) {} espAudio = null; } }
+function espSpeak(text, urgent){ if (urgent || S.set.mode === "replay") espStop(); espQ.push(text); if (!espBusy) espNext(); }
+async function espNext(){
+  const text = espQ.shift(); if (!text) { espBusy = false; return; }
+  espBusy = true; const gen = espGen;
+  try {
+    await espLoad(); const wav = await espWav(text);
+    if (gen !== espGen || document.hidden) { espBusy = false; return; }
+    const url = URL.createObjectURL(new Blob([wav], {type: "audio/wav"})), a = new Audio(url);
+    espAudio = a; window.__espSaid = (window.__espSaid || 0) + 1;
+    a.onended = a.onerror = () => { URL.revokeObjectURL(url); if (espAudio === a) espAudio = null; if (gen === espGen) espNext(); };
+    await a.play();
+  } catch(e) { if (gen === espGen) { espAudio = null; setTimeout(espNext, 0); } }
+}
+
 /* ---------- Guide: voice, notifications, junction calls, reminders, Pocket mode ---------- */
 const JOKES = {
   sight: ["Eyes on the road first, view second.", "Photos later, I'll wait.", "Yes, it's as pretty as it sounds."],
@@ -727,17 +813,27 @@ const JOKES = {
   junction: ["Trust me on this one.", "Your future self says thanks.", "I checked the map twice."]
 };
 const hash = k => { let h = 7; for (const c of String(k)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-function joke(kind, key){ return S.set.jokes && hash(key) % 3 === 0 ? " " + JOKES[kind][hash(key + "j") % JOKES[kind].length] : ""; }
+function joke(kind, key){ const J = SI() ? JOKES_SI : JOKES; return S.set.jokes && hash(key) % 3 === 0 ? " " + J[kind][hash(key + "j") % J[kind].length] : ""; }
 function once(key){ const mem = S.set.mode === "replay" ? replayMem : S.alerted, t = localDate(new Date()); if (mem[key] === t) return false; mem[key] = t; if (mem === S.alerted) save(); return true; }
 
 /* Voice: a woman's English voice when the phone has one; the picker in settings overrides */
 let voices = [], speechReady = false;
 const FEMALE = /female|woman|samantha|victoria|karen|moira|tessa|fiona|serena|susan|zira|hazel|libby|sonia|natasha|aria|jenny|emma|amy|kate|veena|heera|neerja|-x-(sfg|tpf|tpc|gba|gbc|gbg|afa|aua|ahp|cxx)/i;
 function loadVoices(){
-  try { voices = speechSynthesis.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang)); } catch(e) { voices = []; }
+  try { voicesAll = speechSynthesis.getVoices(); } catch(e) { voicesAll = []; }
+  voices = voicesAll.filter(v => /^en([-_]|$)/i.test(v.lang));
   const sel = $("voicePick"); if (!sel) return;
-  sel.innerHTML = '<option value="">Automatic: a woman\'s English voice if the phone has one</option>' + voices.map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("");
-  sel.value = voices.some(v => v.name === S.set.voiceName) ? S.set.voiceName : "";
+  if (SI()) {
+    const l = siVoices();
+    sel.innerHTML = '<option value="">Automatic: the phone\'s Sinhala voice, else eSpeak NG</option>' + l.map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("") + '<option value="espeak">eSpeak NG (free, open source, works offline)</option>';
+    sel.value = S.set.voiceSi === "espeak" || l.some(v => v.name === S.set.voiceSi) ? S.set.voiceSi : "";
+    $("siHint").textContent = l.length ? "This phone has a Sinhala voice, so it speaks with that." : "No Sinhala voice on this phone, so the free eSpeak NG voice speaks (it sounds robotic). For a natural voice: phone Settings, search Text-to-speech, open Speech Recognition & Synthesis from Google, install the Sinhala voice data, then reopen this page.";
+  } else {
+    sel.innerHTML = '<option value="">Automatic: a woman\'s English voice if the phone has one</option>' + voices.map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("");
+    sel.value = voices.some(v => v.name === S.set.voiceName) ? S.set.voiceName : "";
+    $("siHint").textContent = "";
+  }
+  $("langPick").value = SI() ? "si" : "en";
 }
 function theVoice(){
   if (S.set.voiceName) { const v = voices.find(x => x.name === S.set.voiceName); if (v) return v; }
@@ -747,14 +843,15 @@ function theVoice(){
 try { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; } catch(e) {}
 function speak(text, urgent){
   if (!S.set.voice || document.hidden || !text) return;
+  if (SI() && !siVoice()) { espSpeak(text, urgent); return; }
   try {
-    if (urgent || S.set.mode === "replay") speechSynthesis.cancel();
-    const v = theVoice();
+    if (urgent || S.set.mode === "replay") { speechSynthesis.cancel(); espStop(); }
+    const v = SI() ? siVoice() : theVoice();
     // One sentence at a time: some Android voices stop after about 15 seconds
     for (const part of String(text).match(/[^.!?]+[.!?]*/g) || [text]) {
       const u = new SpeechSynthesisUtterance(part.trim());
       if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
-      u.pitch = 1.1; u.rate = 1; speechSynthesis.speak(u);
+      u.pitch = SI() ? 1 : 1.1; u.rate = SI() ? 0.95 : 1; speechSynthesis.speak(u);
     }
   } catch(e) {}
 }
@@ -805,16 +902,16 @@ function checkJunctions(){
     if (!st.pre && !st.now && d <= 250 * k && d > 70 * k && appr) {
       st.pre = true;
       const m = Math.max(50, Math.round(d / 50) * 50);
-      announce("Junction in " + m + " m", "In " + m + " metres. " + j.say + (j.noCheck ? "" : joke("junction", j.id)), {urgent: true, card: j.say, jid: j.id});
+      announce(T("Junction in " + m + " m", "මීටර් " + m + " කින් හන්දියක්"), T("In " + m + " metres. ", "මීටර් " + siKin(m) + " ") + jSay(j) + (j.noCheck ? "" : joke("junction", j.id)), {urgent: true, card: j.say, jid: j.id});
     }
-    if (!st.now && d <= 60 * k && (appr || st.pre)) { st.now = true; if (!st.pre) announce("Junction", j.say, {urgent: true, card: j.say, jid: j.id}); else speak(j.short, true); }
+    if (!st.now && d <= 60 * k && (appr || st.pre)) { st.now = true; if (!st.pre) announce(T("Junction", "හන්දිය"), jSay(j), {urgent: true, card: j.say, jid: j.id}); else speak(jShort(j), true); }
     if (d < st.minD) st.minD = d;
     // Passed it: came within 80 m and now moving away. Check which road we took.
     if ((st.pre || st.now) && st.minD < 80 && d > st.minD + 30) {
       if (!j.noCheck && j.alts && j.alts.length && !st.checked && d >= 60 && d <= 400) {
         st.checked = true;
         const b = brg(j.xy, pos.xy), dOut = Math.abs(rel(b - j.out)), dAlt = Math.min(...j.alts.map(a => Math.abs(rel(b - a))));
-        if (dAlt + 15 < dOut && dOut > 40) announce("Wrong road?", "Hmm, I think we missed that junction. The way was: " + j.short.replace(/\.$/, "").toLowerCase() + ". When it's safe, turn around." + (S.set.jokes ? " I won't tell anyone." : ""), {urgent: true, warn: true, card: "Missed it? " + j.short + " was the way. Turn around when it's safe."});
+        if (dAlt + 15 < dOut && dOut > 40) announce(T("Wrong road?", "පාර වැරදුණාද?"), T("Hmm, I think we missed that junction. The way was: " + j.short.replace(/\.$/, "").toLowerCase() + ". When it's safe, turn around." + (S.set.jokes ? " I won't tell anyone." : ""), "අපොයි, ඒ හන්දියේදී පාර වැරදුණා වගේ. හරි පාර: " + jShort(j) + " ආරක්ෂිත තැනකින් හරවගෙන ආපහු එන්න." + (S.set.jokes ? " මං කාටවත් කියන්නේ නෑ." : "")), {urgent: true, warn: true, card: "Missed it? " + j.short + " was the way. Turn around when it's safe."});
       }
       if (d > 400 || st.checked || j.noCheck) st.done = true;
     }
@@ -859,10 +956,12 @@ function checkFatigue(day){
   f.m = 0; if (f !== fatR) save();
   const s = where.s, ns = nextStop(day, s), soon = ns && (ns.stay || 0) >= 10 ? Math.round(minutes(day, s, ns.s, S.set.speed)) : 99;
   let t;
-  if (day.fatigue) t = day.fatigue;
-  else if (soon <= 10) t = "That's 50 minutes on the move. Your break is coming up at " + ns.name + ", about " + Math.max(1, soon) + " minutes away. Take it there.";
-  else t = "That's 50 minutes on the move. Time for a fatigue break: pull over somewhere safe, stretch, and drink some water. Five minutes does it." + (S.set.jokes ? " Your back will thank you." : "");
-  announce("Fatigue break", t, {card: soon <= 10 && !day.fatigue ? "Break at " + ns.name + ", about " + Math.max(1, soon) + " min away" : "50 min on the move. Pull over safely for 5 minutes."});
+  if (day.fatigue) t = T(day.fatigue, day.si.fatigue || day.fatigue);
+  else if (soon <= 10) t = T("That's 50 minutes on the move. Your break is coming up at " + ns.name + ", about " + Math.max(1, soon) + " minutes away. Take it there.",
+                             "විනාඩි පනහක් නොනැවතී ආවා. ඊළඟ නැවතුම " + pName(ns) + ", තව විනාඩි " + siK(Math.max(1, soon)) + " විතර. විවේකය එතනදී ගන්න.");
+  else t = T("That's 50 minutes on the move. Time for a fatigue break: pull over somewhere safe, stretch, and drink some water. Five minutes does it." + (S.set.jokes ? " Your back will thank you." : ""),
+             "විනාඩි පනහක් නොනැවතී ආවා. ආරක්ෂිත තැනක නවත්තලා, ඇඟ දිගහැරලා, වතුර ටිකක් බොන්න. විනාඩි පහක් ඇති." + (S.set.jokes ? " ඔයාගේ කොන්ද ස්තූති කරයි." : ""));
+  announce(T("Fatigue break", "විවේක වෙලාව"), t, {card: soon <= 10 && !day.fatigue ? "Break at " + ns.name + ", about " + Math.max(1, soon) + " min away" : "50 min on the move. Pull over safely for 5 minutes."});
 }
 function checkReminders(){
   if (!where || !pos) return;
@@ -873,20 +972,20 @@ function checkReminders(){
   if (!live || isArrived()) return;
   for (const p of stops) if (p.leaveBy && dist(pos.xy, p.xy) < 0.6) {
     const t = hhmm(p.leaveBy);
-    if (n >= t - 10 && n < t && once("lb10" + p.id)) announce("Leave in 10 min", "Ten minutes to " + clock(t) + ". Start wrapping up at " + p.name + "." + (S.set.jokes ? " The road won't wait, and neither will I." : ""));
-    if (n >= t && n < t + 30 && once("lb0" + p.id)) announce("Time to go", "It's " + clock(t) + ". Time to go.", {urgent: true});
+    if (n >= t - 10 && n < t && once("lb10" + p.id)) announce(T("Leave in 10 min", "තව විනාඩි 10යි"), T("Ten minutes to " + clock(t) + ". Start wrapping up at " + p.name + "." + (S.set.jokes ? " The road won't wait, and neither will I." : ""), siClock(t, true) + " තව විනාඩි දහයයි. මෙතන වැඩ ඉවර කරලා යන්න ලෑස්ති වෙන්න." + (S.set.jokes ? " පාර අපි එනකම් බලන් ඉන්නේ නෑ, මමත් නෑ." : "")));
+    if (n >= t && n < t + 30 && once("lb0" + p.id)) announce(T("Time to go", "යන්න වෙලාව"), T("It's " + clock(t) + ". Time to go.", "දැන් " + siClock(t) + " වුණා. යන්න වෙලාව හරි."), {urgent: true});
   }
   const w = deadlineWarn(day, s);
-  if (w && once("dl" + Math.floor(n / 30))) announce("Running late", w.replace(/<small>/, ". ").replace(/<[^>]+>/g, ""));
+  if (w && once("dl" + Math.floor(n / 30))) announce(T("Running late", "පරක්කු වෙන්න පුළුවන්"), dlSay(w));
   const toEnd = minutes(day, s, last.s, sp) + stops.filter(p => p.s > s + 0.15 && p !== last).reduce((a, p) => a + (p.stay || 0), 0);
-  if (day.endLine && toEnd <= 20 && toEnd > 4 && once("end20")) announce("Nearly there", day.endLine);
+  if (day.endLine && toEnd <= 20 && toEnd > 4 && once("end20")) announce(T("Nearly there", "ළඟටම ආවා"), T(day.endLine, day.si.end || day.endLine));
   const sun = hhmm(TRIP.sunset);
-  if (!day.noBreaks && n >= sun - 45 && n < sun && once("sunset")) announce("Sunset soon", "Sunset in about " + Math.round(sun - n) + " minutes, and we're still about " + Math.round(roadKm(day, s, last.s)) + " kilometres from " + last.name + ". Lights on, and no more detours.");
+  if (!day.noBreaks && n >= sun - 45 && n < sun && once("sunset")) announce(T("Sunset soon", "හිරු බහිනවා"), T("Sunset in about " + Math.round(sun - n) + " minutes, and we're still about " + Math.round(roadKm(day, s, last.s)) + " kilometres from " + last.name + ". Lights on, and no more detours.", "තව විනාඩි " + siKin(sun - n) + " හිරු බහිනවා. " + pName(last) + "ට තව කිලෝමීටර් " + siK(roadKm(day, s, last.s)) + " විතර තියෙනවා. ලයිට් දාගන්න, තවත් අතුරු ගමන් එපා."));
 }
 try { navigator.getBattery && navigator.getBattery().then(b => {
   const chk = () => { if (b.charging) return; const pct = Math.round(b.level * 100);
-    if (pct <= 15 && once("bat15")) announce("Battery " + pct + "%", "Battery's down to " + pct + " percent. Pocket mode helps, and so does a power bank.");
-    else if (pct <= 30 && pct > 15 && once("bat30")) announce("Battery " + pct + "%", "Battery's at " + pct + " percent. I'm fine, but plug in at the next stop if you can."); };
+    if (pct <= 15 && once("bat15")) announce(T("Battery ", "බැටරිය ") + pct + "%", T("Battery's down to " + pct + " percent. Pocket mode helps, and so does a power bank.", "බැටරිය සියයට " + siYi(pct) + ". කළු තිරයෙන් බැටරිය ඉතුරු වෙනවා, පවර් බැංකුවක් තියෙනවා නම් ගහගන්න."));
+    else if (pct <= 30 && pct > 15 && once("bat30")) announce(T("Battery ", "බැටරිය ") + pct + "%", T("Battery's at " + pct + " percent. I'm fine, but plug in at the next stop if you can.", "බැටරිය සියයට " + siYi(pct) + ". මට කමක් නෑ, ඒත් පුළුවන් නම් ඊළඟ නැවතුමේදී චාජ් කරගන්න.")); };
   b.addEventListener("levelchange", chk); chk(); }, () => {}); } catch(e) {}
 
 /* Back after the screen was off: say where we are */
@@ -895,8 +994,9 @@ function catchUpLine(){
   const day = curDay(); if (!where) return;
   const ns = nextStop(day, where.s); if (!ns) return;
   const km = roadKm(day, where.s, ns.s), kmS = km < 1 ? Math.max(1, Math.round(km * 10)) * 100 + " metres" : Math.round(km) + " kilometres";
-  let t = "Welcome back. Next stop, " + ns.name + ", in about " + kmS + ".";
-  const ja = junctionAhead(); if (ja && ja.km < 3) t += " A tricky junction is coming up; I'll call it.";
+  let t = T("Welcome back. Next stop, " + ns.name + ", in about " + kmS + ".",
+            "ආපහු ආවා නේද. ඊළඟ නැවතුම " + pName(ns) + ", තව " + (km < 1 ? "මීටර් " + siK(Math.max(1, Math.round(km * 10)) * 100) : "කිලෝමීටර් " + siK(km)) + " විතර.");
+  const ja = junctionAhead(); if (ja && ja.km < 3) t += T(" A tricky junction is coming up; I'll call it.", " ළඟදීම අමාරු හන්දියක් එනවා, මං කියන්නම්.");
   speak(t);
 }
 
@@ -924,7 +1024,7 @@ function startRide(){
   if (!S.set.voice) { S.set.voice = true; save(); voiceLabel(); }
   const day = curDay();
   enterPocket();
-  if (once("brief" + day.n)) speak(day.brief); else speak("Pocket mode on. I'll speak up when something's coming.");
+  if (once("brief" + day.n)) speak(T(day.brief, day.si.brief || day.brief)); else speak(T("Pocket mode on. I'll speak up when something's coming.", "තිරය කළු කළා. මොනවා හරි ළඟට එද්දී මං කියන්නම්."));
   getFix(true);
 }
 $("pocket").addEventListener("pointerup", () => { const t = Date.now(); if (t - lastTap < 450) { lastTap = 0; peek(); } else lastTap = t; });
@@ -936,7 +1036,10 @@ function notifyLabel(){
   b.setAttribute("aria-pressed", !!S.set.notify); b.disabled = !ok;
 }
 function jokeLabel(){ const b = $("jokeBtn"); b.textContent = "Jokes: " + (S.set.jokes ? "on" : "off"); b.setAttribute("aria-pressed", !!S.set.jokes); }
-$("voicePick").addEventListener("change", e => { S.set.voiceName = e.target.value; save(); speak("Hi! This is how I'll sound on the ride.", true); });
+$("voicePick").addEventListener("change", e => { if (SI()) S.set.voiceSi = e.target.value; else S.set.voiceName = e.target.value; save(); speak(T("Hi! This is how I'll sound on the ride.", "ගමනේදී මං කතා කරන්නේ මේ විදියට."), true); });
+$("langPick").addEventListener("change", e => { S.set.lang = e.target.value; save(); loadVoices(); if (SI() && !siVoice()) espLoad(); speak(T("Instructions in English.", "මෙතැන් පටන් උපදෙස් සිංහලෙන්."), true); });
+// Warm up the free Sinhala voice (and keep it for offline use) when the phone has no Sinhala voice of its own
+setTimeout(() => { loadVoices(); if (SI() && !siVoice()) espLoad().catch(() => {}); }, 2500);
 
 /* ---------- Start ---------- */
 $("mode").value = S.set.mode; $("speed").value = S.set.speed; voiceLabel(); wakeLabel(); notifyLabel(); jokeLabel(); renderRideBox(); replayLabel();
