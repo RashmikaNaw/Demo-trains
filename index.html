@@ -67,7 +67,7 @@ label{display:block;font-size:14px;color:var(--dim);margin:10px 0 4px}
 .alert .x{position:absolute;top:10px;right:10px;width:42px;min-height:42px;padding:0}
 .chip{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;font-size:15px;font-weight:700;border:1px solid var(--line)}
 .chip:empty{display:none}.chip.late{color:var(--warn);border-color:var(--warn)}.chip.ok{color:var(--ok);border-color:var(--ok)}
-#endEta{margin-top:10px;font-size:15px}#endEta:empty{display:none}
+#endEta{margin-top:10px;font-size:15px}#endEta:empty,#fatTxt:empty{display:none}#fatTxt{margin-top:4px}
 .cta{width:100%;min-height:58px;background:var(--d2);color:#2a1d05;border-color:var(--d2);font-weight:700;font-size:19px}
 #rideBox{margin-bottom:14px}
 #pocket{position:fixed;inset:0;background:#000;z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:0 24px;touch-action:manipulation;user-select:none}
@@ -85,6 +85,7 @@ label{display:block;font-size:14px;color:var(--dim);margin:10px 0 4px}
     <div id="nextPlan" class="chip"></div>
     <div class="note" id="nextNote"></div>
     <div class="muted" id="endEta"></div>
+    <div class="muted small" id="fatTxt"></div>
   </div>
   <h3>Coming up beside the line</h3>
   <ul class="list" id="soon"></ul>
@@ -285,10 +286,10 @@ function saverDelay(day, s, offRoute, speed){
 function hhmm(str){ var p = str.split(":"); return (+p[0])*60 + (+p[1]); }
 
 /* ---------- Guide data: spoken lines, tricky junctions, reminders ---------- */
-var GUIDE = {"1": {"brief": "Good morning! Kurunegala to Maradana, about two hours. I'll call out the stations, the river crossings and the two junctions. You relax; the driver has this.", "end": "About 20 minutes to Maradana. Start gathering your things.", "noBreaks": true, "lines": {"Kurunegala": {"say": "Kurunegala. And we're off! Athugala, the Elephant Rock, is behind you. Wave goodbye."}, "Potuhera": {"say": "Potuhera coming up. First stop. Only ten to go."}, "Polgahawela Junction": {"say": "Polgahawela. On Day 1 of Trip 2 you'll ride out from right here."}, "Alawwa": {"say": "Alawwa coming up. A small town on the Main Line."}, "Ambepussa": {"say": "Ambepussa. Your first Trip 2 plan started here."}, "Mirigama": {"say": "Mirigama. A busy commuter station."}, "Veyangoda": {"say": "Veyangoda. The bus stand is right beside the station, in case the train annoys you."}, "Gampaha": {"say": "Gampaha. Brace for the crowd."}, "Ragama Junction": {"say": "Ragama coming up."}, "Kelaniya": {"say": "Kelaniya. Almost there."}, "Maradana": {"say": "Maradana! You made it. Mind the crowd on the way out."}}, "junctions": [[7.331, 80.301, 196, 239, [100], "Polgahawela Junction. We stay on the Main Line to Colombo, and the Kandy line peels off to the left. Relax, the driver has this one.", "Polgahawela Junction. Staying on the Main Line.", 1], [7.0298, 79.9216, 228, 201, [330], "Ragama Junction. The Puttalam line splits off to the right, towards Negombo. We keep straight on for Colombo.", "Ragama Junction. Straight on for Colombo.", 1]]}};
+var GUIDE = {"1": {"brief": "Good morning! Kurunegala to Maradana, about two hours. I'll call out the stations, the river crossings and the two junctions. You relax; the driver has this.", "end": "About 20 minutes to Maradana. Start gathering your things.", "noBreaks": true, "fatigue": "Fifty minutes on the move. On the bike, this is where I'd make you pull over and stretch. On the train, just wiggle your toes.", "lines": {"Kurunegala": {"say": "Kurunegala. And we're off! Athugala, the Elephant Rock, is behind you. Wave goodbye."}, "Potuhera": {"say": "Potuhera coming up. First stop. Only ten to go."}, "Polgahawela Junction": {"say": "Polgahawela. On Day 1 of Trip 2 you'll ride out from right here."}, "Alawwa": {"say": "Alawwa coming up. A small town on the Main Line."}, "Ambepussa": {"say": "Ambepussa. Your first Trip 2 plan started here."}, "Mirigama": {"say": "Mirigama. A busy commuter station."}, "Veyangoda": {"say": "Veyangoda. The bus stand is right beside the station, in case the train annoys you."}, "Gampaha": {"say": "Gampaha. Brace for the crowd."}, "Ragama Junction": {"say": "Ragama coming up."}, "Kelaniya": {"say": "Kelaniya. Almost there."}, "Maradana": {"say": "Maradana! You made it. Mind the crowd on the way out."}}, "junctions": [[7.331, 80.301, 196, 239, [100], "Polgahawela Junction. We stay on the Main Line to Colombo, and the Kandy line peels off to the left. Relax, the driver has this one.", "Polgahawela Junction. Staying on the Main Line.", 1], [7.0298, 79.9216, 228, 201, [330], "Ragama Junction. The Puttalam line splits off to the right, towards Negombo. We keep straight on for Colombo.", "Ragama Junction. Straight on for Colombo.", 1]]}};
 function prepGuide(day){
   var g = GUIDE[day.n] || {};
-  day.brief = g.brief || ""; day.endLine = g.end || ""; day.noBreaks = !!g.noBreaks;
+  day.brief = g.brief || ""; day.endLine = g.end || ""; day.noBreaks = !!g.noBreaks; day.fatigue = g.fatigue || "";
   day.pois.forEach(function(p){ var x = (g.lines || {})[p.name]; if (x) { p.say = x.say; p.leave = x.leave; p.leaveBy = x.leaveBy; } });
   day.junctions = (g.junctions || []).map(function(j, i){
     var xy = P(j[0], j[1]);
@@ -308,8 +309,9 @@ let S = {budget:{}, exp:[], set:{mode:"saver", speed:45, voice:false}, alerted:{
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
 S.set = Object.assign({mode:"saver", speed:45, voice:false}, S.set || {});
 if (!["saver","live"].includes(S.set.mode)) S.set.mode = "saver";
-if (!S.set.guide) { S.set.guide = 1; S.set.voice = true; S.set.jokes = true; }   // spoken guide: voice on unless switched off   // Manual and train-clock modes are gone
-function save(){ try { localStorage.setItem(KEY, JSON.stringify({budget:S.budget, exp:S.exp, set:S.set, alerted:S.alerted, dayPick:S.dayPick, dayPickDate:S.dayPickDate, explore:S.explore, detour:S.detour})); } catch(e) {} }
+if (!S.set.guide) { S.set.guide = 1; S.set.voice = true; S.set.jokes = true; }
+if (S.fat && S.fat.d !== localDate(new Date())) S.fat = null;   // spoken guide: voice on unless switched off   // Manual and train-clock modes are gone
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({budget:S.budget, exp:S.exp, set:S.set, alerted:S.alerted, dayPick:S.dayPick, dayPickDate:S.dayPickDate, explore:S.explore, detour:S.detour, fat:S.fat})); } catch(e) {} }
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -345,7 +347,7 @@ function setPos(xy, acc, src, extra){
   const day = curDay();
   where = locate(day, xy, where ? where.s : null);
   if (pocket && !peeking) pocketText(); else render();
-  checkAlerts(); checkJunctions(); checkReminders();
+  trackMotion(); checkAlerts(); checkJunctions(); checkReminders();
   if (catchUp) { catchUp = false; catchUpLine(); }
 }
 /* At the last stop of the day: stop checking GPS until the phone is woken again */
@@ -363,11 +365,11 @@ function scheduleGps(){
   const ja = junctionAhead();
   if (watchRest && pos && dist(watchRest, pos.xy) > 0.06) watchRest = null;
   if (watchId != null && Date.now() - watchT0 > 360000 && !((pos && pos.speed) > 1.5)) { watchRest = pos ? pos.xy : null; stopWatch(); }   // parked near a junction
-  if ((S.set.mode === "live" || (ja && ja.km < 1.2)) && !watchRest) { startWatch(); gpsText(); return; }
+  if ((S.set.mode === "live" || (ja && ja.km < 0.8)) && !watchRest) { startWatch(); gpsText(); return; }
   stopWatch();
   let ms = saverDelay(curDay(), where ? where.s : null, where ? where.d : 0, S.set.speed);
   if (watchRest) ms = 45000;
-  else if (ja) ms = Math.min(ms, Math.max(15000, (ja.km - 1.0) / Math.max(S.set.speed, 10) * 3600000 * 0.8));
+  else if (ja) ms = Math.min(ms, Math.max(15000, (ja.km - 0.8) / Math.max(S.set.speed, 10) * 3600000 * 0.8));
   nextAt = Date.now() + ms;
   gpsTimer = setTimeout(() => getFix(), ms);
   gpsText();
@@ -539,6 +541,7 @@ function render(){
     $("nextNote").textContent = (ns.stay ? "Stop about " + ns.stay + " min. " : "") + ns.note;
   }
   $("nextPlan").textContent = chip[0]; $("nextPlan").className = "chip " + chip[1]; $("endEta").textContent = endTxt;
+  { const f = fat(), m = Math.floor(f.m / 60000); $("fatTxt").textContent = (live || S.set.mode === "replay") && where && !isArrived() && m >= 1 ? m + " min on the move since your last break · break at 50" : ""; }
   // Coming up
   const h = heading();
   const soon = s != null ? ahead(day, s, ["sight","stop"], 15).slice(0, 5) : day.pois.filter(p => p.k !== "detour").slice(0, 5);
@@ -771,7 +774,7 @@ function announce(title, text, o){
   if (pocket) pocketText();
 }
 
-/* Tricky junctions: a short GPS watch from about 1.2 km out, a call at about 200 m and one at the junction */
+/* Tricky junctions: a short GPS watch from about 800 m out, a call at about 200 m and one at the junction */
 let jmem = {}, jmemReplay = {}, watchId = null, watchT0 = 0, watchRest = null;
 function jstate(j){ const m = S.set.mode === "replay" ? jmemReplay : jmem, k = localDate(new Date()) + j.id; return m[k] || (m[k] = {minD: 1e9}); }
 function junctionAhead(){
@@ -826,13 +829,47 @@ function startWatch(){
 function stopWatch(){ if (watchId != null) { try { navigator.geolocation.clearWatch(watchId); } catch(e) {} watchId = null; } }
 
 /* Reminders: leave-by times, the 4 PM counter, sunset, nearly there, breaks, battery */
-let restT = Date.now();
+
+/* Fatigue breaks: count time in motion only. Standing still for 5 minutes counts as a break. */
+const BREAK_MS = 50 * 60000, REST_MS = 5 * 60000;
+let fatR = null, fatSaved = 0;   // a replay keeps its own count
+function fat(){
+  if (S.set.mode === "replay") return fatR || (fatR = {m: 0});
+  const t = localDate(new Date());
+  if (!S.fat || S.fat.d !== t) S.fat = {m: 0, d: t};
+  return S.fat;
+}
+function trackMotion(){
+  if (!pos) return;
+  const f = fat(), now = Date.now(), k = S.set.mode === "replay" ? 30 : 1;
+  if (!f.a) { f.a = pos.xy; f.t = now; f.s = where ? where.s : 0; return; }
+  const D = dist(f.a, pos.xy), dt = (now - f.t) * k;
+  if (D > Math.max(0.05, (pos.acc || 0) / 1000 * 1.5)) {   // really moved, not GPS wobble
+    const road = Math.max(D * 1.1, where ? Math.abs(roadKm(curDay(), f.s, where.s)) : 0);   // km along the winding road
+    const v = road / (dt / 3600000);
+    // Short gap and clearly moving: all of it was riding. Long gap: count what the distance takes at a normal pace.
+    const add = dt <= 15 * 60000 && v >= 8 ? dt : Math.min(dt, road / Math.max(S.set.speed, 10) * 3600000);
+    if (dt > 15 * 60000 && dt - add >= 10 * 60000) f.m = 0;      // time to spare in a long gap: there was a break in it
+    f.m += add; f.a = pos.xy; f.t = now; f.s = where ? where.s : f.s;
+  } else if (dt >= REST_MS) f.m = 0;                              // stood still 5 minutes: that's a break
+  if (f !== fatR && now - fatSaved > 30000) { fatSaved = now; save(); }
+}
+function checkFatigue(day){
+  const f = fat(); if (f.m < BREAK_MS || isArrived()) return;
+  f.m = 0; if (f !== fatR) save();
+  const s = where.s, ns = nextStop(day, s), soon = ns && (ns.stay || 0) >= 10 ? Math.round(minutes(day, s, ns.s, S.set.speed)) : 99;
+  let t;
+  if (day.fatigue) t = day.fatigue;
+  else if (soon <= 10) t = "That's 50 minutes on the move. Your break is coming up at " + ns.name + ", about " + Math.max(1, soon) + " minutes away. Take it there.";
+  else t = "That's 50 minutes on the move. Time for a fatigue break: pull over somewhere safe, stretch, and drink some water. Five minutes does it." + (S.set.jokes ? " Your back will thank you." : "");
+  announce("Fatigue break", t, {card: soon <= 10 && !day.fatigue ? "Break at " + ns.name + ", about " + Math.max(1, soon) + " min away" : "50 min on the move. Pull over safely for 5 minutes."});
+}
 function checkReminders(){
   if (!where || !pos) return;
   const day = curDay(), live = localDate(new Date()) === day.date && S.set.mode !== "replay";
   const n = nowMin(), s = where.s, sp = S.set.speed;
   const stops = day.pois.filter(p => p.k === "stop"), last = stops[stops.length - 1];
-  if (stops.some(p => dist(pos.xy, p.xy) < 0.4)) restT = Date.now();
+  if (live || S.set.mode === "replay") checkFatigue(day);
   if (!live || isArrived()) return;
   for (const p of stops) if (p.leaveBy && dist(pos.xy, p.xy) < 0.6) {
     const t = hhmm(p.leaveBy);
@@ -845,7 +882,6 @@ function checkReminders(){
   if (day.endLine && toEnd <= 20 && toEnd > 4 && once("end20")) announce("Nearly there", day.endLine);
   const sun = hhmm(TRIP.sunset);
   if (!day.noBreaks && n >= sun - 45 && n < sun && once("sunset")) announce("Sunset soon", "Sunset in about " + Math.round(sun - n) + " minutes, and we're still about " + Math.round(roadKm(day, s, last.s)) + " kilometres from " + last.name + ". Lights on, and no more detours.");
-  if (!day.noBreaks && Date.now() - restT > 80 * 60000 && (pos.speed || 0) < 30 && once("brk" + Math.floor(Date.now() / (80 * 60000)))) announce("Break time", "You've been riding for over an hour. Stretch, sip some water" + (S.set.jokes ? ", and maybe admire a tea bush." : "."));
 }
 try { navigator.getBattery && navigator.getBattery().then(b => {
   const chk = () => { if (b.charging) return; const pct = Math.round(b.level * 100);
